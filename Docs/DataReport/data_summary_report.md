@@ -2,7 +2,7 @@
 
 **Projeto:** Radar Solar Municipal
 **Autor:** Rafael Celestino Tomiazi
-**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) e em 16 de novembro de 2026 (TP4)
+**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) em 16 de novembro de 2026 (TP4) e em 23 de novembro de 2026 (TP5)
 
 O Data Summary Report é o documento da fase de Data Acquisition & Understanding do TDSP. A primeira versão, do TP1, cobria a base da ANEEL e a malha do IBGE. No TP2 entraram as notícias do site da ANEEL, extraídas com Beautiful Soup, a estimativa de população do IBGE e os arquivos que o próprio usuário envia pelo painel. No TP3 entrou a geração por fonte do ONS, extraída com Selenium de uma página dinâmica, e a API do próprio projeto, que passou a ser uma forma de acessar os dados. Documentei só as colunas que eu uso de fato, não as 31 do arquivo original da ANEEL.
 
@@ -50,6 +50,20 @@ Não é uma fonte externa, é a forma nova de acessar os dados processados. A AP
 
 O modelo `Qwen/Qwen2.5-0.5B-Instruct` (HuggingFace, Apache 2.0) roda dentro da API e gera dois tipos de dado derivado: o resumo ou a classificação de uma notícia da ANEEL (a partir da coluna `texto` de `noticias_aneel.csv`) e a ficha do município em linguagem simples (a partir das colunas de `cobertura_municipios.csv` e da posição no ranking calculada na hora). Esse texto não é gravado em arquivo: fica num cache em memória enquanto a API está no ar, porque é derivado e pode ser refeito a qualquer momento. Toda resposta leva junto os números de origem (`dados_usados`) e a lista de números citados pelo modelo que não existem na origem (`numeros_fora_dos_dados`). O único arquivo novo é `Docs/LLM/testes_api_llm.json`, com as chamadas do teste das rotas e as respostas recebidas. Limitação: o texto gerado pode trocar o rótulo de um número certo (chamar a mediana do estado de "média nacional"), o que a checagem automática não pega; por isso ele nunca aparece sem os números originais ao lado.
 
+### Resumos e classes gerados em lote (novo no TP5)
+
+O script `Code/LLM/resumo_lote_noticias.py` passa cada notícia de `noticias_aneel.csv` pelo LLM local e grava `data/processed/noticias_resumidas.csv`, com uma linha por notícia: `data`, `categoria`, `titulo`, `url`, `tema_gd_palavras` (a marcação por palavra-chave do TP2), `resumo`, `classe_llm` (`afeta_gd`, `afeta_consumidor`, `nao_afeta` ou `indefinida`), `numeros_nao_conferem` (números do resumo que não estão na notícia), `palavras_original`, `palavras_resumo` e `segundos`. O boletim do período, um resumo dos resumos mais recentes e relevantes, vai para `data/processed/boletim_periodo.md`. Diferente do TP4, esse texto derivado agora é gravado, porque o lote é caro na CPU e o dashboard precisa abrir rápido. Ele pode ser refeito a qualquer momento: o script continua de onde parou e pula as notícias já resumidas.
+
+### Como os dados coletados se integram no projeto (TP5)
+
+| Coleta | Como | Vira o quê | Uso final |
+|---|---|---|---|
+| ANEEL, base de GD | Download do Parquet aberto + API de metadados | `gd_por_municipio.csv`, `cobertura_municipios.csv` | Panorama, Municípios, API e ficha do município pelo LLM |
+| IBGE, municípios e população | API de localidades e estimativa | Base com os 5.571 municípios e kW por mil habitantes | Todos os filtros e o indicador relativo |
+| ANEEL, notícias | Web scraping com Beautiful Soup | `noticias_aneel.csv` → `noticias_resumidas.csv` | Notícias ANEEL e **Resumo das notícias (IA)** |
+| ONS, geração agora | Web scraping com Selenium | `geracao_ons.csv` | Geração agora (ONS) |
+| API do Radar Solar | FastAPI sobre os processados | JSON por município | Consulta via API e rotas do LLM |
+
 ### Dados enviados pelo usuário (novo no TP2)
 
 Pela aba Seus dados o usuário envia um CSV com o código IBGE do município e uma ou mais colunas numéricas, como população, número de escolas ou orçamento de um programa. O arquivo não é gravado no servidor: ele fica só na sessão do usuário, é validado e combinado com a base da ANEEL pelo código IBGE.
@@ -66,6 +80,7 @@ Pela aba Seus dados o usuário envia um CSV com o código IBGE do município e u
 | Arquivo do usuário | Deixar o gestor cruzar o dado da ANEEL com a informação que ele já tem sobre o município | Seus dados, Panorama e Municípios |
 | ONS, geração por fonte | Mostrar quanto a MMGD e a solar estão gerando no país e comparar com a potência instalada da ANEEL | Geração agora (ONS) |
 | API do Radar Solar | Servir os indicadores municipais por HTTP para o app e, no TP4, para a LLM | Consulta via API |
+| Resumos do LLM (TP5) | Tirar do gestor a leitura de dezenas de notícias: resumo de 3 frases, impacto para GD e boletim do período | Resumo das notícias (IA) |
 
 ## 2. Dicionário de dados
 
@@ -184,3 +199,5 @@ Os 4 municípios do Amazonas sem nenhum empreendimento vêm com região e potên
 | `Sample_Data/exemplo_upload_populacao.csv` | População 2026 dos 5.571 municípios, exemplo de upload (TP2) | 106 KB |
 | `data/external/geracao_ons.csv` | Geração do SIN por fonte, coletada com Selenium (TP3) | menos de 1 KB |
 | `data/external/geracao_ons.txt` | Mesma geração em texto, uma fonte por linha (TP3) | menos de 1 KB |
+| `data/processed/noticias_resumidas.csv` | 72 notícias resumidas e classificadas pelo LLM local (TP5) | 37 KB |
+| `data/processed/boletim_periodo.md` | Boletim do período gerado pelo LLM a partir dos resumos (TP5) | menos de 1 KB |

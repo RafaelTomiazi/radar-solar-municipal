@@ -38,6 +38,9 @@ with st.expander("Rotas disponíveis"):
 | GET | `/municipios/{cod_ibge}` | Ficha de um município pelo código IBGE |
 | GET | `/ranking?por=potencia&uf=SP&top=10` | Ranking por potência, quantidade ou potência média |
 | POST | `/indicador-por-habitante` | Recebe código IBGE e população, devolve kW por mil habitantes |
+| GET | `/llm/status` | Diz se o modelo local (Qwen) já está carregado (TP4) |
+| POST | `/processar_texto` | Resume um texto ou classifica o impacto na GD com o LLM local (TP4) |
+| POST | `/resumo-municipio` | Gera um resumo em texto da ficha de um município com o LLM local (TP4) |
         """
     )
 

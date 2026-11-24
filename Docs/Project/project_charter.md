@@ -4,7 +4,7 @@
 **Autor:** Rafael Celestino Tomiazi
 **Disciplina:** Projeto de Bloco, Inteligência Artificial Aplicada, Instituto Infnet
 **Professor:** Renan Silva Santos
-**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) e em 16 de novembro de 2026 (TP4)
+**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) em 16 de novembro de 2026 (TP4) e em 23 de novembro de 2026 (TP5)
 
 ## 1. Problema de negócio
 
@@ -161,3 +161,27 @@ Das prioridades da seção 10, entreguei a 1 (ficha do município em linguagem s
 A avaliação da classificação contra a marcação por palavra-chave numa amostra rotulada à mão ficou para o TP5, junto com o Q&A usando as rotas da API como ferramentas. Na primeira bateria de testes o modelo classificou como "afeta o consumidor" uma notícia que a palavra-chave marcava como GD, e lendo a notícia ela fala de usinas centralizadas, então a palavra-chave é que estava errada; isso reforça que a comparação precisa de rótulo humano.
 
 Riscos novos: a qualidade de um modelo de 0,5 bilhão de parâmetros é limitada (já vi ele trocar o rótulo de um número, chamando a mediana do estado de "média nacional"), e o tempo de resposta na CPU fica entre 8 e 26 segundos com a máquina livre, passando de 1 minuto quando ela está ocupada com outros programas. A mitigação é o roteiro fechado no prompt, a checagem de números, o cache e a variável `RADAR_LLM_MODELO` para trocar por um modelo maior em máquina melhor.
+
+## 12. Solução final com LLM (TP5)
+
+**Caminho escolhido: opção 2, automação da sumarização de textos.** O problema de negócio é o gestor municipal sem equipe de dados. Além do número de instalações, ele precisa acompanhar o que a ANEEL decide (tarifas, bandeiras, regras de compensação), e isso chega em dezenas de notícias longas. Resumir e triar essas notícias ataca exatamente esse gargalo. Escolhi esse caminho em vez de memória conversacional ou agente por dois motivos: o modelo local de 0,5B é bom em resumir um texto curto e fraco em usar ferramentas, e o dado textual já estava coletado por web scraping desde o TP2.
+
+**Como os dados, a IA e a engenharia de prompts se ligam ao problema:**
+
+| Etapa do ciclo | O que acontece | Onde |
+|---|---|---|
+| Coleta | Web scraping das notícias da ANEEL (Beautiful Soup) | `Code/DataAcquisition/scraping_noticias.py` |
+| Processamento | Título + começo do texto (até 1.500 caracteres) viram a entrada do modelo | `Code/LLM/resumo_lote_noticias.py` |
+| Modelagem (IA) | O Qwen2.5-0.5B-Instruct resume em 3 frases e classifica o impacto; depois resume os resumos num boletim do período (map-reduce) | mesmo script, prompts em `Code/API/api.py` |
+| Validação | Números do resumo conferidos contra a notícia; classe do LLM comparada com a regra de palavras-chave do TP2 | `conferir_numeros`, página nova |
+| Apresentação | Página **Resumo das notícias (IA)**: indicadores, boletim, gráficos e leitura filtrada | `paginas/10_resumo_noticias.py` |
+
+**Engenharia de prompts aplicada:** papel e público definidos ("explica notícias do setor elétrico para gestores de prefeituras"), formato fechado (3 frases, sem título nem tópicos), pergunta de negócio embutida na última frase ("muda algo para quem tem ou quer energia solar?"), restrição de fonte ("use só informações que estão no texto") e, na classificação, classes com definição e formato de saída fixo (`CLASSE:` / `MOTIVO:`). O boletim usa o mesmo cuidado: "não invente números nem datas".
+
+**Resultado do lote de 23/11/2026:** 72 de 83 notícias resumidas, média de 17 s por notícia na CPU. O texto caiu de 18.965 para 2.343 palavras (88% a menos para ler). O LLM marcou 1 como "afeta GD", 67 como "afeta o consumidor" e 4 como "não afeta". 94% dos resumos não têm nenhum número fora da notícia original. A regra de palavras-chave do TP2 marcava 5 notícias como GD, e o LLM concordou com ela em 92% dos casos. Esse número engana: o LLM colocou 67 das 72 notícias em "afeta o consumidor", e nas 5 que a regra marca como GD ele não concordou em nenhuma. O modelo de 0,5B tem viés para a classe mais comum, então hoje quem entrega valor é o resumo, e a classe serve só como triagem grosseira. O boletim do período também saiu genérico: ele junta os temas certos (tarifas, solar, Sandbox Energias da Floresta), mas com frases vagas, e por isso aparece na tela marcado como IA e com as notícias de origem logo abaixo.
+
+**Por que local e em lote:** sem chave de API, sem custo por chamada e sem mandar texto para fora (o mesmo argumento do TP4). Como cada notícia leva segundos na CPU, o lote roda uma vez depois de cada coleta e grava `data/processed/noticias_resumidas.csv`. O dashboard só lê esse CSV e abre na hora. Para texto novo em tempo real continua a página IA local, pela API.
+
+**ESG e ODS, atualizado:** a sumarização reforça o pilar de **Governança**. A regulação do setor elétrico é pública, mas não é acessível para quem não é da área, e o boletim traduz essa regulação para o gestor público, com o link da fonte em cada resumo. No ODS **7 (meta 7.2)**, o gestor que entende as regras de compensação desenha melhor um programa de incentivo à solar no município. No ODS **11**, a decisão é municipal. No ODS **16 (meta 16.6, instituições eficazes e transparentes)**, informação regulatória fica compreensível para quem decide.
+
+**Riscos e limites:** o modelo de 0,5B ainda erra. Por isso todo resumo aparece marcado como IA, com o link da notícia e o aviso quando há número que não confere. A comparação com a regra de palavras-chave mede concordância, não acerto: a avaliação com rótulo humano numa amostra fica como próximo passo, junto com o Q&A usando as rotas da API como ferramentas.

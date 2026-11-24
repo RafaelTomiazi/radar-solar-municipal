@@ -61,6 +61,7 @@ paginas = {
         st.Page("paginas/6_seus_dados.py", title="Seus dados", icon="📁"),
     ],
     "Inteligência artificial": [
+        st.Page("paginas/10_resumo_noticias.py", title="Resumo das notícias (IA)", icon="📝"),
         st.Page("paginas/9_ia_local.py", title="IA local (LLM)", icon=":material/smart_toy:"),
     ],
     "Projeto": [

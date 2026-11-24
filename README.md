@@ -15,6 +15,7 @@ Aluno: Rafael Celestino Tomiazi
 | TP2 | Git e deploy, interface interativa, scraping com Beautiful Soup, nuvem de palavras e estatísticas, cache e estado de sessão, upload/download de CSV, documentos atualizados | tag [`tp2`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/tp2) |
 | TP3 | App multipágina com menu de navegação, API com FastAPI integrada ao app, scraping da página dinâmica do ONS com Selenium, documentos revisados e planejamento do uso de LLM | tag [`tp3`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/tp3) |
 | TP4 | LLM local da HuggingFace (Qwen2.5-0.5B-Instruct) integrado à API FastAPI, rotas `/processar_texto` e `/resumo-municipio` com Response Models, tratamento de erros HTTP padronizado, página "IA local (LLM)" no app e documentação da escolha do modelo | tag [`tp4`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/tp4) e [integração do LLM](Docs/Project/integracao_llm.md) |
+| TP5 | Caminho 2 (sumarização automática): o LLM local resume e classifica em lote as notícias da ANEEL coletadas por scraping, gera um boletim do período e confere os números; página "Resumo das notícias (IA)" no dashboard; Project Charter e Data Summary Report completos | tag [`tp5`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/tp5) e [Project Charter, seção 12](Docs/Project/project_charter.md) |
 
 ### Correções feitas a partir do retorno do TP1
 
@@ -40,6 +41,7 @@ A organização segue as fases do ciclo de vida do TDSP.
 │   ├── DataAcquisition/     coleta nas APIs da ANEEL e do IBGE, scraping das notícias (Beautiful Soup) e do ONS (Selenium)
 │   ├── DataPreparation/     processamento e agregação
 │   ├── API/                 API com FastAPI (TP3), LLM local e teste das rotas de LLM (TP4)
+│   ├── LLM/                 sumarização em lote das notícias com o LLM local (TP5)
 │   └── App/                 código comum às páginas, texto/nuvem de palavras e upload
 ├── paginas/                 uma página do app por arquivo (TP3)
 ├── Docs/
@@ -173,6 +175,10 @@ A coleta baixa uns 101 MB da ANEEL e levou por volta de 40 segundos aqui. O proc
 
 No TP3 as abas viraram páginas, com um menu de navegação na barra lateral dividido em Análise, Dados coletados e Projeto. Os filtros de região e UF continuam na barra lateral e valem em todas as páginas.
 
+Novidade do TP5, na seção Inteligência artificial do menu:
+
+- **Resumo das notícias (IA):** o LLM local leu as notícias da ANEEL coletadas por scraping e devolveu, para cada uma, um resumo de 3 frases e se ela muda algo para quem tem ou quer energia solar. A página mostra quanto texto o gestor deixa de ler, o boletim do período (resumo dos resumos), a distribuição das classes, a comparação com a regra de palavras-chave do TP2 e a leitura filtrada por impacto ou palavra, sempre com o link da notícia original e um aviso quando o resumo cita número que não está na notícia.
+
 Novidade do TP4, na seção Inteligência artificial do menu:
 
 - **IA local (LLM):** o painel manda texto para a API e a API roda o Qwen2.5-0.5B-Instruct localmente. Dá para resumir uma notícia da ANEEL em linguagem simples, classificar o impacto dela para a geração distribuída (afeta GD, afeta o consumidor em geral ou não afeta), gerar a ficha de um município em linguagem simples para o gestor e testar um texto livre. Toda resposta vem marcada como gerada por IA, com os números originais ao lado e um aviso se o modelo citar algum número que não está nos dados.
@@ -204,6 +210,12 @@ Do TP2, mantidas:
 2. **API:** na página Consulta via API, digite `PI` no campo UF e clique em Consultar ranking. Depois, na aba POST, clique em Enviar. Para ver a API direto, abra http://localhost:8000/docs.
 3. **Selenium:** a página Geração agora (ONS) mostra o resultado da última coleta. Para coletar de novo, rode `python Code/DataAcquisition/scraping_ons_selenium.py`.
 
+### Roteiro rápido para testar as funcionalidades do TP5
+
+1. **Resumos prontos:** abra a página Resumo das notícias (IA). Ela lê `data/processed/noticias_resumidas.csv` e não precisa do modelo no ar.
+2. **Filtrar:** deixe só "Muda algo para energia solar (GD)" ou busque "tarifa" e abra um resumo. O link leva à notícia original.
+3. **Refazer o lote (opcional, com `requirements-llm.txt`):** `python Code/LLM/resumo_lote_noticias.py --limite-min 25`. O script continua de onde parou e gera de novo o boletim.
+
 ### Roteiro rápido para testar as funcionalidades do TP4 (local, com `requirements-llm.txt`)
 
 1. **Modelo:** abra a página IA local (LLM). Se o modelo não estiver carregado, clique em "Carregar modelo agora" (cerca de 1 minuto na primeira vez).
@@ -228,7 +240,7 @@ O app está publicado no Streamlit Community Cloud em https://radar-solar-munici
 
 ## Uso de IA
 
-O TP2, o TP3 e o TP4 têm sinal verde para ferramentas de IA, com citação. Usei o Claude (Anthropic) como apoio no desenvolvimento do código e na revisão dos documentos. Os números citados nos documentos saem da execução dos scripts sobre os dados reais, e os tempos e respostas do LLM saem do teste `Code/API/testa_api_llm.py`. O Qwen2.5-0.5B-Instruct não foi usado para desenvolver: ele é parte do produto, roda dentro da API.
+Do TP2 ao TP5 os enunciados têm sinal verde para ferramentas de IA, com citação. Usei o Claude (Anthropic) como apoio no desenvolvimento do código e na revisão dos documentos. Os números citados nos documentos saem da execução dos scripts sobre os dados reais, e os tempos e respostas do LLM saem do teste `Code/API/testa_api_llm.py`. O Qwen2.5-0.5B-Instruct não foi usado para desenvolver: ele é parte do produto, roda dentro da API.
 
 ## Documentos
 
@@ -236,4 +248,4 @@ O TP2, o TP3 e o TP4 têm sinal verde para ferramentas de IA, com citação. Use
 - [Integração do LLM local: escolha do modelo, ambiente e erros](Docs/Project/integracao_llm.md)
 - [Data Summary Report](Docs/DataReport/data_summary_report.md)
 - [Prints da aplicação](Docs/Prints)
-- PDFs entregues: [TP1](rafael_tomiazi_PB_TP1.pdf), [TP2](rafael_tomiazi_PB_TP2.pdf), [TP3](rafael_tomiazi_PB_TP3.pdf) e [TP4](rafael_tomiazi_PB_TP4.pdf)
+- PDFs entregues: [TP1](rafael_tomiazi_PB_TP1.pdf), [TP2](rafael_tomiazi_PB_TP2.pdf), [TP3](rafael_tomiazi_PB_TP3.pdf), [TP4](rafael_tomiazi_PB_TP4.pdf) e [TP5](rafael_tomiazi_PB_TP5.pdf)
