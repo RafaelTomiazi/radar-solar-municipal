@@ -7,6 +7,8 @@ Aluno: Rafael Celestino Tomiazi
 
 **App publicado:** https://radar-solar-municipal-h3abtstmymwssr8a9wpb9m.streamlit.app/
 
+**Para a correção:** o [Relatório Final](Docs/Project/relatorio_final.md) resume o projeto, compara cada meta com o resultado medido e diz onde está cada item pedido. Para rodar localmente bastam `pip install -r requirements.txt` e `streamlit run app.py` (detalhes em [Como rodar](#como-rodar)).
+
 ## Entregas
 
 | Etapa | O que foi entregue | Onde ver |
@@ -16,6 +18,7 @@ Aluno: Rafael Celestino Tomiazi
 | TP3 | App multipágina com menu de navegação, API com FastAPI integrada ao app, scraping da página dinâmica do ONS com Selenium, documentos revisados e planejamento do uso de LLM | tag [`tp3`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/tp3) |
 | TP4 | LLM local da HuggingFace (Qwen2.5-0.5B-Instruct) integrado à API FastAPI, rotas `/processar_texto` e `/resumo-municipio` com Response Models, tratamento de erros HTTP padronizado, página "IA local (LLM)" no app e documentação da escolha do modelo | tag [`tp4`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/tp4) e [integração do LLM](Docs/Project/integracao_llm.md) |
 | TP5 | Caminho 2 (sumarização automática): o LLM local resume e classifica em lote as notícias da ANEEL coletadas por scraping, gera um boletim do período e confere os números; página "Resumo das notícias (IA)" no dashboard; Project Charter e Data Summary Report completos | tag [`tp5`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/tp5) e [Project Charter, seção 12](Docs/Project/project_charter.md) |
+| **Entrega final** | Relatório Final do TDSP com metas medidas contra os resultados, impacto ESG/ODS, mapa de onde está cada item pedido e roteiro para rodar localmente; Project Charter e Data Summary Report fechados | tag [`final`](https://github.com/RafaelTomiazi/radar-solar-municipal/tree/final) e [Relatório Final](Docs/Project/relatorio_final.md) |
 
 ### Correções feitas a partir do retorno do TP1
 
@@ -244,6 +247,7 @@ Do TP2 ao TP5 os enunciados têm sinal verde para ferramentas de IA, com citaç�
 
 ## Documentos
 
+- [Relatório Final do projeto (TDSP)](Docs/Project/relatorio_final.md)
 - [Project Charter](Docs/Project/project_charter.md)
 - [Integração do LLM local: escolha do modelo, ambiente e erros](Docs/Project/integracao_llm.md)
 - [Data Summary Report](Docs/DataReport/data_summary_report.md)

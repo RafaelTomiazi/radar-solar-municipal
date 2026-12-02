@@ -4,7 +4,7 @@
 **Autor:** Rafael Celestino Tomiazi
 **Disciplina:** Projeto de Bloco, Inteligência Artificial Aplicada, Instituto Infnet
 **Professor:** Renan Silva Santos
-**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) em 16 de novembro de 2026 (TP4) e em 23 de novembro de 2026 (TP5)
+**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) em 16 de novembro de 2026 (TP4), em 23 de novembro de 2026 (TP5) e em 2 de dezembro de 2026 (entrega final)
 
 ## 1. Problema de negócio
 
@@ -102,10 +102,10 @@ As fases do TDSP aplicadas ao projeto:
 | Fase do TDSP | Como se aplica aqui | Artefato | Situação |
 |---|---|---|---|
 | Business Understanding | Definição do problema, metas, público-alvo e ODS | Project Charter | Feito |
-| Data Acquisition & Understanding | Coleta nas APIs da ANEEL e do IBGE, scraping das notícias da ANEEL (Beautiful Soup), geração do ONS (Selenium) e população do SIDRA | Data Summary Report | Atualizado no TP3 |
-| Modeling | Engenharia dos atributos municipais a partir dos registros individuais. No TP4, prompts e uso de LLM sobre esses atributos | Model Report | Planejado (página Próximos passos: IA) |
-| Deployment | Publicação do painel em Streamlit e da API com FastAPI | `app.py`, `paginas/`, `Code/API/api.py` | Terceira versão: multipágina com API |
-| Customer Acceptance | Validação do painel com leitores fora da área técnica | Project Final Report | A fazer |
+| Data Acquisition & Understanding | Coleta nas APIs da ANEEL e do IBGE, scraping das notícias da ANEEL (Beautiful Soup), geração do ONS (Selenium) e população do SIDRA | Data Summary Report | Feito, atualizado até o TP5 |
+| Modeling | Engenharia dos atributos municipais a partir dos registros individuais. No TP4 e no TP5, LLM local com engenharia de prompts sobre esses atributos e sobre as notícias | `integracao_llm.md` (escolha do modelo, integração e testes) | Feito |
+| Deployment | Publicação do painel em Streamlit e da API com FastAPI | `app.py`, `paginas/`, `Code/API/api.py` | Feito: 10 páginas, API com 9 rotas e LLM local |
+| Customer Acceptance | Metas contra resultados medidos, impacto ESG/ODS, limites e próximos passos | [Relatório Final](relatorio_final.md) | Feito na entrega final. A validação com uma secretaria municipal de verdade fica como próximo passo |
 
 O CRISP-DM aparece dentro das duas fases de dados no ciclo de entender o negócio, entender o dado, preparar o dado e avaliar o resultado. Foi esse ciclo que me fez trocar a hipótese inicial do projeto: eu entrei querendo mapear vazios de adoção, olhei o dado, vi que quase não existem vazios, e voltei para redefinir a pergunta em cima da intensidade.
 
@@ -185,3 +185,9 @@ Riscos novos: a qualidade de um modelo de 0,5 bilhão de parâmetros é limitada
 **ESG e ODS, atualizado:** a sumarização reforça o pilar de **Governança**. A regulação do setor elétrico é pública, mas não é acessível para quem não é da área, e o boletim traduz essa regulação para o gestor público, com o link da fonte em cada resumo. No ODS **7 (meta 7.2)**, o gestor que entende as regras de compensação desenha melhor um programa de incentivo à solar no município. No ODS **11**, a decisão é municipal. No ODS **16 (meta 16.6, instituições eficazes e transparentes)**, informação regulatória fica compreensível para quem decide.
 
 **Riscos e limites:** o modelo de 0,5B ainda erra. Por isso todo resumo aparece marcado como IA, com o link da notícia e o aviso quando há número que não confere. A comparação com a regra de palavras-chave mede concordância, não acerto: a avaliação com rótulo humano numa amostra fica como próximo passo, junto com o Q&A usando as rotas da API como ferramentas.
+
+## 13. Entrega final
+
+Na entrega final eu fechei o ciclo do TDSP com o [Relatório Final](relatorio_final.md). Nele eu meço de novo cada meta da seção 4 contra o que está no repositório, explico como a solução resolve o problema do gestor municipal e aponto onde está cada item pedido no projeto.
+
+O resultado que eu mais quero destacar: todas as metas foram atingidas, menos uma, que ficou parcial. O painel abre em 6,8 s na primeira vez, porque sobe a API junto, e responde em 0,04 s depois que o cache carrega. Preferi registrar isso como parcial em vez de mudar a meta.

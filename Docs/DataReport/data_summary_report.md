@@ -2,7 +2,7 @@
 
 **Projeto:** Radar Solar Municipal
 **Autor:** Rafael Celestino Tomiazi
-**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) em 16 de novembro de 2026 (TP4) e em 23 de novembro de 2026 (TP5)
+**Data:** 24 de agosto de 2026 (TP1), atualizado em 21 de setembro de 2026 (TP2), em 19 de outubro de 2026 (TP3) em 16 de novembro de 2026 (TP4), em 23 de novembro de 2026 (TP5) e em 2 de dezembro de 2026 (entrega final)
 
 O Data Summary Report é o documento da fase de Data Acquisition & Understanding do TDSP. A primeira versão, do TP1, cobria a base da ANEEL e a malha do IBGE. No TP2 entraram as notícias do site da ANEEL, extraídas com Beautiful Soup, a estimativa de população do IBGE e os arquivos que o próprio usuário envia pelo painel. No TP3 entrou a geração por fonte do ONS, extraída com Selenium de uma página dinâmica, e a API do próprio projeto, que passou a ser uma forma de acessar os dados. Documentei só as colunas que eu uso de fato, não as 31 do arquivo original da ANEEL.
 
@@ -201,3 +201,14 @@ Os 4 municípios do Amazonas sem nenhum empreendimento vêm com região e potên
 | `data/external/geracao_ons.txt` | Mesma geração em texto, uma fonte por linha (TP3) | menos de 1 KB |
 | `data/processed/noticias_resumidas.csv` | 72 notícias resumidas e classificadas pelo LLM local (TP5) | 37 KB |
 | `data/processed/boletim_periodo.md` | Boletim do período gerado pelo LLM a partir dos resumos (TP5) | menos de 1 KB |
+
+## 7. Conferência na entrega final (02/12/2026)
+
+Antes de entregar, conferi de novo os arquivos versionados:
+
+- `cobertura_municipios.csv` tem os 5.571 municípios do IBGE, e a soma de empreendimentos dá 4.673.267, o mesmo total da base da ANEEL. Nenhum registro se perdeu na agregação.
+- `noticias_aneel.csv` tem 83 notícias, todas com texto completo.
+- `noticias_resumidas.csv` tem 72 das 83 resumidas pelo LLM. As 11 restantes ficaram para o próximo lote, que continua de onde parou.
+- Nenhum arquivo processado tem titular, CPF/CNPJ ou CEP.
+
+A comparação de cada meta com o resultado medido está no [Relatório Final](../Project/relatorio_final.md).
