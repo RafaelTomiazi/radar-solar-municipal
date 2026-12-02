@@ -232,6 +232,8 @@ Os prints dessas telas estão em [`Docs/Prints/`](Docs/Prints).
 
 O app está publicado no Streamlit Community Cloud em https://radar-solar-municipal-h3abtstmymwssr8a9wpb9m.streamlit.app/. Ele foi preparado assim: o repositório é público, as dependências estão no `requirements.txt` e os dados que o app usa (`data/processed`, `data/external` e `Sample_Data`) estão versionados. Para publicar, basta entrar em share.streamlit.io com a conta do GitHub, escolher este repositório, a branch `main` e o arquivo `app.py`.
 
+Uma coisa que eu descobri depois de publicar: daqui do meu computador a API da ANEEL responde em menos de 2 segundos, mas o servidor do Streamlit Cloud fica fora do Brasil e a API não responde para ele no tempo limite de 8 segundos. Por isso o app publicado mostra o aviso amarelo e usa a data de referência guardada em `Sample_Data/cache_metadados.json`. Os números do painel não mudam, porque vêm dos arquivos processados versionados. Rodando localmente, o aviso fica verde e a data vem da API ao vivo.
+
 ## Fontes de dados
 
 - Geração distribuída: ANEEL, Portal de Dados Abertos, licença ODbL, referência de 21/08/2026.
