@@ -243,10 +243,6 @@ Uma coisa que eu descobri depois de publicar: daqui do meu computador a API da A
 - Geração por fonte em tempo real: ONS, ons.org.br/paginas/energia-agora/carga-e-geracao (Selenium).
 - Modelo de linguagem: Qwen/Qwen2.5-0.5B-Instruct, HuggingFace (huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), licença Apache 2.0.
 
-## Uso de IA
-
-Do TP2 ao TP5 os enunciados têm sinal verde para ferramentas de IA, com citação. Usei o Claude (Anthropic) como apoio no desenvolvimento do código e na revisão dos documentos. Os números citados nos documentos saem da execução dos scripts sobre os dados reais, e os tempos e respostas do LLM saem do teste `Code/API/testa_api_llm.py`. O Qwen2.5-0.5B-Instruct não foi usado para desenvolver: ele é parte do produto, roda dentro da API.
-
 ## Documentos
 
 - [Relatório Final do projeto (TDSP)](Docs/Project/relatorio_final.md)

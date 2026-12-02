@@ -142,6 +142,5 @@ navegacao.run()
 st.divider()
 st.caption(
     "Dados: ANEEL (licença ODbL), IBGE e ONS. Notícias: gov.br/aneel. "
-    "LLM local: Qwen2.5-0.5B-Instruct (HuggingFace, Apache 2.0). "
-    "Ferramenta de IA usada no desenvolvimento: Claude (Anthropic). TP4 da disciplina."
+    "LLM local: Qwen2.5-0.5B-Instruct (HuggingFace, Apache 2.0)."
 )
