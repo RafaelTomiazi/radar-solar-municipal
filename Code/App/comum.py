@@ -7,6 +7,7 @@
 import os
 import sys
 import threading
+import time
 
 import altair as alt
 import numpy as np
@@ -55,12 +56,39 @@ def carregar_municipios():
     return None, "ausente"
 
 
+class FalhaAPI(Exception):
+    pass
+
+
 @st.cache_data(ttl=3600)
+def metadados_ao_vivo():
+    # a base nao muda de minuto em minuto, entao 1h de cache pra resposta boa ta bom.
+    # se a API falhar eu levanto erro de proposito, porque o st.cache_data nao
+    # guarda resultado quando a funcao da erro. antes eu guardava a falha junto e
+    # uma demora de 8 s deixava o aviso amarelo por 1h, mesmo rodando local
+    data, origem = buscar_metadados()
+    if not origem.startswith("API"):
+        raise FalhaAPI(data, origem)
+    return data, origem
+
+
+# ultima falha da API, valendo pra todas as sessoes do servidor
+falha_recente = {"quando": 0, "resultado": None}
+
+
 def consultar_metadados():
-    # a base nao muda de minuto em minuto, 1h de cache ja ta bom.
-    # obs: no Streamlit Cloud (servidores fora do Brasil) a API da ANEEL nao
-    # responde, entao la sempre cai no cache_metadados.json versionado
-    return buscar_metadados()
+    # depois de uma falha eu espero 5 min pra tentar de novo, senao cada pagina
+    # aberta esperaria os 8 s do timeout. no Streamlit Cloud (servidores fora do
+    # Brasil) a API da ANEEL nao responde, entao la quase sempre cai aqui e usa o
+    # cache_metadados.json versionado
+    if time.time() - falha_recente["quando"] < 300:
+        return falha_recente["resultado"]
+    try:
+        return metadados_ao_vivo()
+    except FalhaAPI as erro:
+        falha_recente["quando"] = time.time()
+        falha_recente["resultado"] = (erro.args[0], erro.args[1])
+        return falha_recente["resultado"]
 
 
 @st.cache_data
