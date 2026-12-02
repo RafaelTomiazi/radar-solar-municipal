@@ -130,7 +130,11 @@ data_referencia, origem_dado = comum.consultar_metadados()
 if origem_dado.startswith("API"):
     st.success("Base da ANEEL atualizada em %s. Fonte: %s." % (data_referencia, origem_dado))
 elif data_referencia:
-    st.warning("Base da ANEEL de %s. Fonte: %s." % (data_referencia, origem_dado))
+    # na nuvem do Streamlit isso sempre acontece, porque a API da ANEEL não responde a servidores
+    # fora do Brasil; eu deixei como info e expliquei, para não parecer que o app quebrou
+    st.info("Base da ANEEL de %s, pela cópia salva no repositório. A API da ANEEL não respondeu daqui "
+            "(ela não atende servidores fora do Brasil, como os do Streamlit Cloud). "
+            "Rodando localmente no Brasil, o app consulta a API ao vivo." % data_referencia)
 else:
     st.error("Não consegui confirmar a data da base. Motivo: %s." % origem_dado)
 
