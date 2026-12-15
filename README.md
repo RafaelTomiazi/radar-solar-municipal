@@ -5,7 +5,8 @@ Painel de acompanhamento da geração distribuída de energia no Brasil por muni
 **Projeto de Bloco: Inteligência Artificial Aplicada**, Instituto Infnet  
 Aluno: Rafael Celestino Tomiazi
 
-**App publicado:** https://radar-solar-municipal-h3abtstmymwssr8a9wpb9m.streamlit.app/
+**App publicado:** https://radar-solar-municipal-h3abtstmymwssr8a9wpb9m.streamlit.app/  
+**Apresentação gravada:** https://youtu.be/M0IaNe4lkfU
 
 **Para a correção:** o [Relatório Final](Docs/Project/relatorio_final.md) resume o projeto, compara cada meta com o resultado medido e diz onde está cada item pedido. Para rodar localmente bastam `pip install -r requirements.txt` e `streamlit run app.py` (detalhes em [Como rodar](#como-rodar)).
 
